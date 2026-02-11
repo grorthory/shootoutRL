@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
+from typing import TYPE_CHECKING, List
+import random
+from bodypart import BodyPart
 from components.base_component import BaseComponent
 from render_order import RenderOrder
 import color
@@ -13,43 +14,38 @@ if TYPE_CHECKING:
 class Fighter(BaseComponent):
     parent: Actor
 
-    def __init__(self, hp: int, base_defense: int, base_power: int):
-        self.max_hp = hp
-        self._hp = hp
-        self.base_defense = base_defense
-        self.base_power = base_power
+    def __init__(self, root_parts: List[BodyPart]):
+        self.root_parts = root_parts
 
-    @property
-    def hp(self) -> int:
-        return self._hp
+    def check_death(self) -> bool:
+        return any(self._is_vital_destroyed(self.root_parts))
 
-    @hp.setter
-    def hp(self, value: int) -> None:
-        self._hp = max(0, min(value, self.max_hp))
-        if self._hp == 0 and self.parent.ai:
-            self.die()
+    def _is_vital_destroyed(self, root_parts) -> List[bool]:
+        results = []
+        for p in root_parts:
+            if p.is_vital and p.is_destroyed:
+                results.append(True)
+            results.extend(self._is_vital_destroyed(p.sub_parts))
+        return results
 
-    @property
-    def defense(self) -> int:
-        return self.base_defense + self.defense_bonus
+    def take_damage(self, amount: int):
+        target = random.choice(self.root_parts)
 
-    @property
-    def power(self) -> int:
-        return self.base_power + self.power_bonus
+        self.apply_damage_to_part(target, amount)
 
-    @property
-    def defense_bonus(self) -> int:
-        if self.parent.equipment:
-            return self.parent.equipment.defense_bonus
-        else:
-            return 0
+    def apply_damage_to_part(self, part: BodyPart, amount: int):
+        if amount <= 0: return
 
-    @property
-    def power_bonus(self) -> int:
-        if self.parent.equipment:
-            return self.parent.equipment.power_bonus
-        else:
-            return 0
+        # Log the hit
+        self.engine.message_log.add_message(f"The {part.name} is hit for {amount} damage!")
+
+        # Apply damage to the current part
+        part.hp -= amount
+
+        for sub in part.sub_parts:
+            if not sub.is_destroyed and random.random() < 0.4:  # 40% chance to bleed through
+                seep_damage = amount // 2  # Sub-parts take half damage
+                self.apply_damage_to_part(sub, seep_damage)
 
     def die(self) -> None:
         if self.engine.player is self.parent:
@@ -69,21 +65,3 @@ class Fighter(BaseComponent):
         self.engine.message_log.add_message(death_message, death_message_color)
 
         self.engine.player.level.add_xp(self.parent.level.xp_given)
-
-    def heal(self, amount: int) -> int:
-        if self.hp == self.max_hp:
-            return 0
-
-        new_hp_value = self.hp + amount
-
-        if new_hp_value > self.max_hp:
-            new_hp_value = self.max_hp
-
-        amount_recovered = new_hp_value - self.hp
-
-        self.hp = new_hp_value
-
-        return amount_recovered
-
-    def take_damage(self, amount: int) -> None:
-        self.hp -= amount

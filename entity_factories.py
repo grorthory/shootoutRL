@@ -1,3 +1,4 @@
+from bodypart import BodyPart
 from components import consumable, equippable
 from components.ai import HostileEnemy
 from components.equipment import Equipment
@@ -6,37 +7,30 @@ from components.inventory import Inventory
 from components.level import Level
 from entity import Actor, Item
 
+def create_humanoid_body():
+    brain = BodyPart("Brain", hp=5, is_vital = True)
+    eyes = BodyPart("Eyes", hp=2)
+    heart = BodyPart("Heart", hp=10, is_vital=True)
+
+    #root parts
+    head = BodyPart("Head",  hp = 15, is_vital=True, sub_parts=[brain, eyes])
+    torso = BodyPart("Torso", hp=30, is_vital=True, sub_parts=[heart])
+    l_arm = BodyPart("Left Arm", hp=15)
+    r_arm = BodyPart("Right Arm", hp=15)
+    l_leg = BodyPart("Left Leg", hp=10)
+    r_leg = BodyPart("Right Leg", hp=10)
+
+    return [head, torso, l_arm, r_arm]
+
 player = Actor(
     char="@",
     color=(255, 255, 255),
     name="Player",
     ai_cls=HostileEnemy,
     equipment=Equipment(),
-    fighter=Fighter(hp=30, base_defense=1, base_power=2),
+    fighter=Fighter(create_humanoid_body()),
     inventory=Inventory(capacity=26),
     level=Level(level_up_base=200),
-)
-
-orc = Actor(
-    char="o",
-    color=(63, 127, 63),
-    name="Orc",
-    ai_cls=HostileEnemy,
-    equipment=Equipment(),
-    fighter=Fighter(hp=10, base_defense=0, base_power=3),
-    inventory=Inventory(capacity=0),
-    level=Level(xp_given=35),
-)
-troll = Actor(
-    char="T",
-    color=(0, 127, 0),
-    name="Troll",
-    ai_cls=HostileEnemy,
-    equipment=Equipment(),
-    fighter=Fighter(hp=16, base_defense=1, base_power=4),
-    inventory=Inventory(capacity=0),
-    level=Level(xp_given=100),
-    speed = 100
 )
 
 scum = Actor(
@@ -45,7 +39,7 @@ scum = Actor(
     name="Scum",
     ai_cls=HostileEnemy,
     equipment=Equipment(),
-    fighter=Fighter(hp=16, base_defense=1, base_power=4),
+    fighter=Fighter(create_humanoid_body()),
     inventory=Inventory(capacity=0),
     level=Level(xp_given=100),
     speed = 100

@@ -150,6 +150,14 @@ class MeleeAction(ActionWithDirection):
 
         damage = 100
 
+        print(f"--- Target chances for {target.name} ---")
+        chances = target.fighter.get_target_chances()
+
+        # Sort by highest chance first
+        for name, chance in sorted(chances.items(), key=lambda item: item[1], reverse=True):
+            print(f"{name:15}: {chance:.2%}")
+        print("---------------------------------------")
+
         attack_desc = f"{self.entity.name.capitalize()} attacks {target.name}"
         if self.entity is self.engine.player:
             attack_color = color.player_atk

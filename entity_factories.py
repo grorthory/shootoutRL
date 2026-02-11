@@ -8,19 +8,30 @@ from components.level import Level
 from entity import Actor, Item
 
 def create_humanoid_body():
-    brain = BodyPart("Brain", hp=5, is_vital = True)
-    eyes = BodyPart("Eyes", hp=2)
-    heart = BodyPart("Heart", hp=10, is_vital=True)
 
-    #root parts
-    head = BodyPart("Head",  hp = 15, is_vital=True, sub_parts=[brain, eyes])
-    torso = BodyPart("Torso", hp=30, is_vital=True, sub_parts=[heart])
-    l_arm = BodyPart("Left Arm", hp=15)
-    r_arm = BodyPart("Right Arm", hp=15)
-    l_leg = BodyPart("Left Leg", hp=10)
-    r_leg = BodyPart("Right Leg", hp=10)
+    spine = BodyPart("Spine", hp=20, coverage=.05, is_internal=True)
+    ribcage = BodyPart("Ribcage", hp=20, coverage=.05, is_internal=True)
+    sternum = BodyPart("Sternum", hp=20, coverage=.02, is_internal=True)
+    stomach = BodyPart("Stomach", hp=20, coverage=.03, is_internal=True, is_vital=True)
+    heart = BodyPart("Heart", hp=10, coverage=.02, is_internal=True, is_vital=True)
+    lung = BodyPart("Lung", 10, coverage=.05, is_internal=True, is_vital=True)
+    kidney = BodyPart("Kidney", 10, coverage=.01, is_internal=True, is_vital=True)
+    liver = BodyPart("Liver", 10, coverage=.02, is_internal=True, is_vital=True)
+    shoulder = BodyPart("Shoulder", 30, coverage=.15)
+    pelvis = BodyPart("Pelvis", 20, coverage=.025, is_internal=True)
+    eye = BodyPart("Eye", 10, coverage=.1)
+    ear = BodyPart("Ear", 10, coverage=.1)
+    nose = BodyPart("Nose", 10, coverage=.1)
+    tongue = BodyPart("Tongue", 5, coverage=.01)
+    jaw = BodyPart("Jaw", 20, coverage=.15, sub_parts=[tongue])
+    brain = BodyPart("Brain", 10, coverage=.8, is_internal=True, is_vital=True)
+    skull = BodyPart("Skull", 20, coverage=.15, is_internal=True, sub_parts=[brain])
+    head = BodyPart("Head", 25, coverage=.8, is_vital=True, sub_parts=[skull, eye, ear, nose, jaw])
+    neck = BodyPart("Neck", hp=5, coverage=0.1, is_vital=True, sub_parts=[head])
+    torso = BodyPart("Torso", hp=40, coverage=1, is_vital=True,
+                     sub_parts=[neck, spine, ribcage, sternum, stomach, heart, lung, kidney, liver, shoulder, pelvis])
 
-    return [head, torso, l_arm, r_arm]
+    return [torso]
 
 player = Actor(
     char="@",

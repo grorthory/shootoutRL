@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, Dict, List
 import random
 from bodypart import BodyPart
 from components.base_component import BaseComponent
@@ -29,23 +29,54 @@ class Fighter(BaseComponent):
         return results
 
     def take_damage(self, amount: int):
-        target = random.choice(self.root_parts)
+        # start at the torso
+        target = self.resolve_hit_location(self.root_parts[0])
 
+        #apply primary damage
         self.apply_damage_to_part(target, amount)
 
+        #apply bonus damage if internal
+        self.apply_damage_to_part(target, amount)
+        if target.is_internal and target.parent_part:
+            self.engine.message_log.add_message(
+                f"The hit to the {target.name} also tears into the {target.parent_part.name}!"
+            )
+            self.apply_damage_to_part(target.parent_part, amount)
+
+    def resolve_hit_location(self, current_part: BodyPart) -> BodyPart:
+        # recursively determine hit part based on coverage
+        if not current_part.sub_parts:
+            return current_part
+        valid_sub_parts = [p for p in current_part.sub_parts if not p.is_destroyed]
+        if not valid_sub_parts:
+            return current_part
+        sub_parts_total_coverage = sum(p.coverage for p in valid_sub_parts)
+        parent_coverage = max(0.0, 1.0 - sub_parts_total_coverage)
+
+        options = current_part.sub_parts + [current_part]
+        weights = [p.coverage for p in current_part.sub_parts] + [parent_coverage]
+
+        chosen = random.choices(options, weights=weights, k=1)[0]
+        if chosen == current_part:
+            return current_part
+        else:
+            return self.resolve_hit_location(chosen)
+
     def apply_damage_to_part(self, part: BodyPart, amount: int):
-        if amount <= 0: return
+        if part.is_destroyed: return
 
-        # Log the hit
-        self.engine.message_log.add_message(f"The {part.name} is hit for {amount} damage!")
-
-        # Apply damage to the current part
         part.hp -= amount
+        self.engine.message_log.add_message(f"The {part.name} is hit for {amount} damage.")
 
+        if part.is_destroyed:
+            self.engine.message_log.add_message(f"The {part.name} is destroyed!")
+            # Optional: Kill sub-parts if parent is destroyed (e.g. Head destroyed = Brain gone)
+            self._destroy_children(part)
+
+    def _destroy_children(self, part: BodyPart):
         for sub in part.sub_parts:
-            if not sub.is_destroyed and random.random() < 0.4:  # 40% chance to bleed through
-                seep_damage = amount // 2  # Sub-parts take half damage
-                self.apply_damage_to_part(sub, seep_damage)
+            sub.hp = 0
+            self._destroy_children(sub)
 
     def die(self) -> None:
         if self.engine.player is self.parent:
@@ -65,3 +96,35 @@ class Fighter(BaseComponent):
         self.engine.message_log.add_message(death_message, death_message_color)
 
         self.engine.player.level.add_xp(self.parent.level.xp_given)
+
+    def get_target_chances(self) -> Dict[str, float]:
+        """
+        Returns a dictionary of {part_name: percentage_chance}
+        reflecting the CURRENT state of the body (skipping destroyed parts).
+        """
+        chances = {}
+        # Start at the root part (usually Torso) with a 100% (1.0) multiplier
+        self._calculate_recursive_chances(self.root_parts[0], 1.0, chances)
+        return chances
+
+    def _calculate_recursive_chances(
+        self, part: BodyPart, multiplier: float, chances: Dict[str, float]
+    ):
+        if part.is_destroyed:
+            return
+
+        # 1. Filter valid sub-parts
+        valid_sub_parts = [p for p in part.sub_parts if not p.is_destroyed]
+
+        # 2. Calculate what's left for the parent "shell"
+        sub_parts_total_cov = sum(p.coverage for p in valid_sub_parts)
+        parent_actual_cov = max(0.0, 1.0 - sub_parts_total_cov)
+
+        # 3. The chance to hit THIS specific part (not its children)
+        # is the current branch multiplier times the parent's leftover coverage
+        chances[part.name] = multiplier * parent_actual_cov
+
+        # 4. Recursively calculate for children
+        for sub in valid_sub_parts:
+            # The child's multiplier is the parent's branch chance * child's coverage
+            self._calculate_recursive_chances(sub, multiplier * sub.coverage, chances)

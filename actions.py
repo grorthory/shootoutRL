@@ -173,6 +173,41 @@ class MeleeAction(ActionWithDirection):
         if target.fighter.check_death():
             target.fighter.die()
 
+
+class FireAction(Action):
+    def __init__(self, entity: Actor, target_xy: Tuple[int, int], damage: int):
+        super().__init__(entity)
+        self.target_xy = target_xy
+        self.damage = damage
+
+    @property
+    def cost(self) -> int:
+        return 100  # shooting costs same as walking
+
+    def perform(self) -> None:
+        target_x, target_y = self.target_xy
+
+        # check if there's actually an actor at that location
+        target = self.engine.game_map.get_actor_at_location(target_x, target_y)
+        if not target:
+            raise exceptions.Impossible("There is nothing there to shoot.")
+        if target is self.entity:
+            raise exceptions.Impossible("You can't shoot yourself!")
+
+        # line of sight check (Tutorial's visible map)
+        if not self.engine.game_map.visible[target_x, target_y]:
+            raise exceptions.Impossible("You cannot see the target.")
+
+        # 3. placeholder accuracy check
+        import random
+        if random.random() > 0.8:  # 80% hit chance
+            self.engine.message_log.add_message(f"You fire at the {target.name}, but miss!")
+            return
+
+        # 4. trigger hierarchical damage system
+        self.engine.message_log.add_message(f"You fire your pistol at the {target.name}!")
+        target.fighter.take_damage(self.damage)
+
 class MovementAction(ActionWithDirection):
     def perform(self) -> None:
         dest_x, dest_y = self.dest_xy

@@ -367,7 +367,6 @@ class InventoryEventHandler(AskUserEventHandler):
         """Called when the user selects a valid item."""
         raise NotImplementedError()
 
-
 class InventoryActivateHandler(InventoryEventHandler):
     """Handle using an inventory item."""
 
@@ -499,6 +498,34 @@ class AreaRangedAttackHandler(SelectIndexHandler):
     def on_index_selected(self, x: int, y: int) -> Optional[Action]:
         return self.callback((x, y))
 
+class WeaponHandler(SelectIndexHandler):
+    """Handle a weapon attack based on currently wielded weapon."""
+    def on_index_selected(self, x: int, y: int):
+        try:
+            weapon = self.engine.player.equipment.weapon
+            if weapon and weapon.name == "Pistol":
+                max_range = 10
+                damage = 15
+                action = actions.FireAction(self.engine.player, (x, y), damage=damage)
+            else:
+                # default to melee, range 1.5 to allow for diagonal
+                max_range = 1.5
+                damage = 10
+                action = actions.MeleeAction(
+                    self.engine.player,
+                    x - self.engine.player.x,
+                    y - self.engine.player.y
+                )
+
+            distance = self.engine.player.distance(x, y)
+            if distance > max_range:
+                raise exceptions.Impossible("Target is out of range.")
+            return action
+
+        except exceptions.Impossible as exc:
+            self.engine.message_log.add_message(exc.args[0], color.impossible)
+            return None
+
 
 class MainGameEventHandler(EventHandler):
     def ev_keydown(self, event: tcod.event.KeyDown) -> Optional[ActionOrHandler]:
@@ -534,6 +561,8 @@ class MainGameEventHandler(EventHandler):
             return CharacterScreenEventHandler(self.engine)
         elif key == tcod.event.K_SLASH:
             return LookHandler(self.engine)
+        elif key == tcod.event.K_f:
+            return WeaponHandler(self.engine)
 
         # No valid key was pressed
         return action

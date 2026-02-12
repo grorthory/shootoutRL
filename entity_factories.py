@@ -124,15 +124,7 @@ lightning_scroll = Item(
     consumable=consumable.LightningDamageConsumable(damage=20, maximum_range=5),
 )
 
-dagger = Item(char="/", color=(0, 191, 255), name="Dagger", equippable=equippable.Dagger())
-
-sword = Item(char="/", color=(0, 191, 255), name="Sword", equippable=equippable.Sword())
-
-leather_armor = Item(
-    char="[",
-    color=(139, 69, 19),
-    name="Leather Armor",
-    equippable=equippable.LeatherArmor(),
+pistol = Item(
+    char="p",
+    color=(150, 150, 150), name="Pistol", equippable=equippable.Weapon(damage=15, reach=10.0)
 )
-
-chain_mail = Item(char="[", color=(139, 69, 19), name="Chain Mail", equippable=equippable.ChainMail())

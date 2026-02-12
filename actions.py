@@ -148,7 +148,7 @@ class MeleeAction(ActionWithDirection):
         if not target:
             raise exceptions.Impossible("Nothing to attack.")
 
-        damage = 100
+        damage = 10
 
         print(f"--- Target chances for {target.name} ---")
         chances = target.fighter.get_target_chances()
@@ -165,6 +165,7 @@ class MeleeAction(ActionWithDirection):
             attack_color = color.enemy_atk
 
         if damage > 0:
+            self.engine.message_log.add_message(f"{attack_desc}")
             target.fighter.take_damage(damage)
         else:
             self.engine.message_log.add_message(f"{attack_desc} but does no damage.", attack_color)

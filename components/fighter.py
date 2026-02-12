@@ -34,12 +34,10 @@ class Fighter(BaseComponent):
 
         #apply primary damage
         self.apply_damage_to_part(target, amount)
-
         #apply bonus damage if internal
-        self.apply_damage_to_part(target, amount)
         if target.is_internal and target.parent_part:
             self.engine.message_log.add_message(
-                f"The hit to the {target.name} also tears into the {target.parent_part.name}!"
+                f"The hit pierces the {target.parent_part.name}, damaging the {target.name}!"
             )
             self.apply_damage_to_part(target.parent_part, amount)
 

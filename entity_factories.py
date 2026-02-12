@@ -90,11 +90,11 @@ player = Actor(
 scum = Actor(
     char="S",
     color=(0, 127, 0),
-    name="Scum",
+    name="Sulphur",
     ai_cls=HostileEnemy,
     equipment=Equipment(),
     fighter=Fighter(create_humanoid_body()),
-    inventory=Inventory(capacity=0),
+    inventory=Inventory(capacity=5),
     level=Level(xp_given=100),
     speed = 100
 )

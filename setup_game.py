@@ -55,7 +55,7 @@ def new_game() -> Engine:
         engine.game_world.generate_floor()
     engine.update_fov()
 
-    engine.message_log.add_message("Hello and welcome, adventurer, to yet another dungeon!", color.welcome_text)
+    engine.message_log.add_message("Welcome to the dev room!", color.welcome_text)
 
     pistol = copy.deepcopy(entity_factories.pistol)
     pistol.parent = player.inventory
@@ -83,14 +83,14 @@ class MainMenu(input_handlers.BaseEventHandler):
         console.print(
             console.width // 2,
             console.height // 2 - 4,
-            "TOMBS OF THE ANCIENT KINGS",
+            "ShootoutRL",
             fg=color.menu_title,
             alignment=tcod.CENTER,
         )
         console.print(
             console.width // 2,
             console.height - 2,
-            "By (Your name here)",
+            "placeholder text",
             fg=color.menu_title,
             alignment=tcod.CENTER,
         )

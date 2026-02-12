@@ -30,8 +30,9 @@ class Engine:
         while self.player.energy < 100:
             # 1. Every actor on the map gains energy based on their speed
             for entity in self.game_map.actors:
-                entity.energy += entity.speed
-
+                entity.energy += 1
+                if entity.fighter.check_death():
+                    entity.fighter.die()
                 # 2. If an NPC reaches 100 energy, they act immediately
                 if entity is not self.player and entity.energy >= 100:
                     if entity.ai:

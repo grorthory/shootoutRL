@@ -201,12 +201,13 @@ class FireAction(Action):
         # 3. placeholder accuracy check
         import random
         if random.random() > 0.8:  # 80% hit chance
-            self.engine.message_log.add_message(f"You fire at the {target.name}, but miss!")
+            self.engine.message_log.add_message(f"{self.entity.name} fires at the {target.name}, but misses!")
             return
 
         # 4. trigger hierarchical damage system
-        self.engine.message_log.add_message(f"You fire your pistol at the {target.name}!")
+        self.engine.message_log.add_message(f"{self.entity.name} fires at the {target.name}!")
         target.fighter.take_damage(self.damage)
+
 
 class MovementAction(ActionWithDirection):
     def perform(self) -> None:

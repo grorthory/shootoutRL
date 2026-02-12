@@ -1,7 +1,8 @@
 from __future__ import annotations
-
 from typing import TYPE_CHECKING, Dict, Iterator, List, Tuple
 import random
+import copy
+from components.equippable import Weapon
 
 import tcod
 
@@ -204,6 +205,9 @@ def generate_dev_map(
 
     from entity_factories import scum
 
-    scum.spawn(dungeon, 18, 18)
-
+    dev_enemy = scum.spawn(dungeon, 18, 18)
+    pistol = copy.deepcopy(entity_factories.pistol)
+    pistol.parent = dev_enemy.inventory
+    dev_enemy.inventory.items.append(pistol)
+    dev_enemy.equipment.toggle_equip(pistol, add_message=False)
     return dungeon

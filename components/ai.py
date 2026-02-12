@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, List, Optional, Tuple
 import random
+from components.equippable import Weapon
 
 import numpy as np
 import tcod
 
-from actions import Action, BumpAction, MeleeAction, MovementAction, WaitAction
+from actions import Action, BumpAction, MeleeAction, FireAction, MovementAction, WaitAction
 
 if TYPE_CHECKING:
     from entity import Actor
@@ -55,14 +56,34 @@ class HostileEnemy(BaseAI):
         target = self.engine.player
         dx = target.x - self.entity.x
         dy = target.y - self.entity.y
-        distance = max(abs(dx), abs(dy))  # Chebyshev distance.
+        distance = max(abs(dx), abs(dy))  # Chebyshev distance
 
+        # 1. Determine current reach and damage from equipment
+        weapon = self.entity.equipment.weapon
+        if weapon:
+            reach = weapon.equippable.reach
+            damage = weapon.equippable.damage
+        else:
+            reach = self.entity.fighter.base_reach
+            damage = self.entity.fighter.base_damage
+
+        # 2. Check if the enemy can see the player
+        # (In the tutorial, if the player sees the enemy, the enemy sees the player)
         if self.engine.game_map.visible[self.entity.x, self.entity.y]:
-            if distance <= 1:
-                return MeleeAction(self.entity, dx, dy).perform()
 
+            # 3. If the player is within reach, ATTACK
+            if distance <= reach:
+                if reach <= 1.5:
+                    # Melee Attack
+                    return MeleeAction(self.entity, dx, dy).perform()
+                else:
+                    # Ranged Attack (Pistol)
+                    return FireAction(self.entity, (target.x, target.y), damage=damage).perform()
+
+            # 4. If not in reach, calculate path to player
             self.path = self.get_path_to(target.x, target.y)
 
+        # 5. Movement Logic
         if self.path:
             dest_x, dest_y = self.path.pop(0)
             return MovementAction(
@@ -72,7 +93,6 @@ class HostileEnemy(BaseAI):
             ).perform()
 
         return WaitAction(self.entity).perform()
-
 
 class ConfusedEnemy(BaseAI):
     """
